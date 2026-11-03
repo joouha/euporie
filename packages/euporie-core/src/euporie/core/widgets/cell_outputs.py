@@ -590,8 +590,8 @@ class CellOutputArea:
                     control.datum,
                     width=88,
                     height=None,
-                    fg=(cp := app.color_palette).fg.base_hex,
-                    bg=cp.bg.base_hex,
+                    fg=(cp := app.color_palette).fg.hex,
+                    bg=cp.bg.hex,
                     wrap_lines=config.wrap_cell_outputs,
                 ):
                     outputs.append(to_plain_text(line))
