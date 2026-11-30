@@ -132,6 +132,47 @@ class BufferControl(PtkBufferControl):
 
         return content
 
+    def preferred_height(
+        self,
+        width: int,
+        max_available_height: int,
+        wrap_lines: bool,
+        get_line_prefix: GetLinePrefixCallable | None,
+    ) -> int | None:
+        """Return the preferred height of the buffer content.
+
+        This avoids rendering the whole document just to determine its height:
+        the line count is already known from the document, and when the
+        document is taller than the available space the exact height does not
+        matter.
+        """
+        document = self.buffer.document
+
+        # Only use the cheap paths when the content being measured is the
+        # buffer itself, rather than a preview of an incremental search.
+        search_control = self.search_buffer_control
+        previewing = (
+            self.preview_search()
+            and search_control is not None
+            and bool(search_control.buffer.text)
+            and get_app().layout.search_target_buffer_control == self
+        )
+
+        if not previewing:
+            # Without line wrapping the height is simply the number of lines.
+            if not wrap_lines:
+                return document.line_count
+
+            # When the document has at least as many lines as the available
+            # height, the preferred height is capped at the available height.
+            # There is no need to process the content to find that out.
+            if document.line_count >= max_available_height:
+                return max_available_height
+
+        return super().preferred_height(
+            width, max_available_height, wrap_lines, get_line_prefix
+        )
+
     def mouse_handler(self, mouse_event: PtkMouseEvent) -> NotImplementedOrNone:
         """Mouse handler using Helix cursor semantics.
 
