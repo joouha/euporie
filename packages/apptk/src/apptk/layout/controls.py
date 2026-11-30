@@ -209,6 +209,11 @@ class UIContent(PtkUIContent):
             line = get_line(y)
             x = 0
             for style, text, *_ in line:
+                # Most fragments use plain style strings. Avoid splitting every
+                # style into words when it cannot contain a bracketed marker.
+                if "[" not in style:
+                    x += get_cwidth(text)
+                    continue
                 for part in style.split():
                     if part.startswith("[Graphic_") and part.endswith("]"):
                         key = part[9:-1]  # Extract key from [Graphic_xxx]

@@ -1582,6 +1582,18 @@ class Window(PtkWindow):
 
         app = get_app()
         renderer = app.renderer
+
+        # Scanning the content for graphic markers is expensive (every line and
+        # style fragment), so skip it when the terminal cannot display graphics
+        # anyway. In that case `select_graphic_control` would reject every
+        # marker, leaving the screen unchanged.
+        if not (
+            renderer.graphics_sixel
+            or renderer.graphics_kitty
+            or renderer.graphics_iterm
+        ):
+            return
+
         positions = ui_content.graphic_positions
 
         for key, content_pos in positions.items():

@@ -301,3 +301,57 @@ def test_split_dimensions_cached_per_render() -> None:
             app.render_counter += 1
             assert hsplit._divide_heights(write_position) == heights
             assert control.height_calls == height_calls + 1
+
+
+class GraphicScanningContent(UIContent):
+    """Content that records whether its graphic markers were scanned."""
+
+    def __init__(self) -> None:
+        """Initialize the scan flag."""
+
+        def get_line(i: int) -> list[tuple[str, str]]:
+            return []
+
+        super().__init__(get_line=get_line, line_count=1)
+        self.scanned = False
+
+    @property
+    def graphic_positions(self) -> dict[str, object]:
+        """Record the scan and report no graphics."""
+        self.scanned = True
+        return {}
+
+
+def _register_graphics(window: Window, content: UIContent) -> None:
+    """Call the window's graphic registration helper."""
+    window._register_graphics(
+        screen=None,  # type: ignore[arg-type]
+        ui_content=content,
+        write_position=WritePosition(xpos=0, ypos=0, width=10, height=10),
+        parent_style="",
+        vertical_scroll=0,
+        horizontal_scroll=0,
+        z_index=0,
+    )
+
+
+def test_graphics_scan_skipped_without_supported_protocol() -> None:
+    """Content is not scanned when no graphics protocol is available."""
+    window = Window()
+
+    with create_pipe_input() as pipe_input:
+        app = Application(
+            layout=Layout(Window()),
+            output=DummyOutput(),
+            input=pipe_input,
+        )
+        with set_app(app):
+            content = GraphicScanningContent()
+            _register_graphics(window, content)
+            assert content.scanned is False
+
+            # Once a protocol is enabled the content has to be scanned.
+            app.renderer.graphics_kitty = True
+            content = GraphicScanningContent()
+            _register_graphics(window, content)
+            assert content.scanned is True
