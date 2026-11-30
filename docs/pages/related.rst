@@ -43,6 +43,27 @@ Notebook Editors
 `jupyter-tui <https://github.com/breissic/jupyter-tui>`_
     Fast, simple TUI for python jupyter notebooks written in Rust. Currently a work in progress
 
+`notebook-tui <https://github.com/Charlyhno-eng/notebook-tui>`_
+    Allows you to run Jupyter Notebooks directly from the terminal, using Rust and Ratatui
+
+`rnb <https://github.com/lrisguan/rnb>`_
+    A terminal-first Notebook editor and runner written in Rust
+
+`pystudio <https://github.com/e-riveras/pystudio>`_
+    A terminal IDE for Python data science: embedded Neovim, a Jupyter kernel, variables and plots in one screen
+
+`jupytui (nkapila6) <https://github.com/nkapila6/jupytui>`_
+    Terminal UI for Jupyter notebooks, built with Go and Charm
+
+`saturn <https://github.com/xJustesen/saturn>`_
+    A fast, keyboard-first Jupyter notebook for the terminal
+
+`jotter <https://github.com/samox73/jotter>`_
+    A fast Jupyter notebook TUI with vim keys, inline plots and rendered LaTeX
+
+`gpython <https://github.com/igaurab/gpython>`_
+    A Python notebook in the terminal, inspired by marimo
+
 *******************
 Editor Integrations
 *******************
@@ -85,7 +106,7 @@ Notebook Viewers
 `jupyterm <https://github.com/sidneymau/jupyterm>`_
    TUI Jupyter notebook viewer that uses ``prompt_toolkit`` for its terminal interface
 
-`jupytui <https://github.com/mosiman/jupytui>`_
+`jupytui (mosiman) <https://github.com/mosiman/jupytui>`_
    A cli Jupyter notebook viewer
 
 `jut <https://github.com/kracekumar/jut>`_
