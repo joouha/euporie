@@ -32,7 +32,7 @@ class _IsPrefixOfLongerMatchCache(ptk_vt100_parser._IsPrefixOfLongerMatchCache):
                 |
                 _[^\\]*  # Application Program Command
                 |
-                \[\?[\d;]*  # Primary device attribute responses
+                \[\?[\d;$]*  # Primary device attribute and status responses
                 |
                 P[ -~]*(\x1b|x1b\\)?
             )\Z""",
@@ -89,10 +89,11 @@ class Vt100Parser(ptk_vt100_parser.Vt100Parser):
             Keys.ItermGraphicsStatusResponse: re.compile(
                 r"^\x1bP>\|(?P<term>[^\x1b]+)\x1b\\"
             ),
-            Keys.SgrPixelStatusResponse: re.compile(r"^\x1b\[\?1016;(?P<Pm>\d)\$"),
+            Keys.SgrPixelStatusResponse: re.compile(r"^\x1b\[\?1016;(?P<Pm>\d)\$y"),
             Keys.ClipboardDataResponse: re.compile(
                 r"^\x1b\]52;(?:c|p)?;(?P<data>[A-Za-z0-9+/=]+)\x1b\\"
             ),
+            Keys.CsiuStatusResponse: re.compile(r"^\x1b\[\?(?P<flags>\d+)u"),
         }
 
     def _get_match(self, prefix: str) -> None | Keys | tuple[Keys, ...]:
