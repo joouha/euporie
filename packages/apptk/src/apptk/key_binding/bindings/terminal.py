@@ -176,6 +176,12 @@ def _set_device_status_received(event: KeyPressEvent) -> NotImplementedOrNone:
     return NotImplemented
 
 
+@add_cmd(keys=["<csiu-status-response>"], is_global=True, hidden=True)
+def _set_terminal_csiu_status(event: KeyPressEvent) -> NotImplementedOrNone:
+    """Run when the terminal receives a CSI-u support query response."""
+    return NotImplemented
+
+
 def load_terminal_bindings() -> KeyBindingsBase:
     """Load key-bindings for terminal query responses."""
     return KeyBindings.from_commands(
@@ -189,5 +195,6 @@ def load_terminal_bindings() -> KeyBindingsBase:
             "set-terminal-sgr-pixel",
             "set-terminal-clipboard-data",
             "set-device-status-received",
+            "set-terminal-csiu-status",
         )
     )

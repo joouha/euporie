@@ -157,3 +157,42 @@ def test_cpr_response_2(processor: _ProcessorMock, stream: Vt100Parser) -> None:
     assert len(processor.keys) == 2
     assert processor.keys[0].key == Keys.CPRResponse
     assert processor.keys[1].key == Keys.ControlJ
+
+
+def test_csiu_status_response(processor: _ProcessorMock, stream: Vt100Parser) -> None:
+    """Test CSI-u status query response is not parsed as individual keys."""
+    stream.feed("\x1b[?0u")
+
+    assert len(processor.keys) == 1
+    assert processor.keys[0].key == Keys.CsiuStatusResponse
+    assert processor.keys[0].data == "\x1b[?0u"
+
+
+def test_sgr_pixel_response_consumes_terminator(
+    processor: _ProcessorMock, stream: Vt100Parser
+) -> None:
+    """Test SGR pixel status response does not leak its trailing 'y'."""
+    stream.feed("\x1b[?1016;2$y")
+
+    assert len(processor.keys) == 1
+    assert processor.keys[0].key == Keys.SgrPixelStatusResponse
+    assert processor.keys[0].data == "\x1b[?1016;2$y"
+
+
+def test_terminal_response_stream(
+    processor: _ProcessorMock, stream: Vt100Parser
+) -> None:
+    """Test a multiplexer terminal query response stream parses cleanly."""
+    stream.feed(
+        "\x1b[?62;52c"  # Device attributes
+        "\x1bP>|Zellij(4600)\x1b\\"  # XTVERSION (iTerm graphics status)
+        "\x1b[?0u"  # CSI-u support status
+        "\x1b[?1016;2$y"  # SGR pixel status
+    )
+
+    assert [key.key for key in processor.keys] == [
+        Keys.DeviceAttributesResponse,
+        Keys.ItermGraphicsStatusResponse,
+        Keys.CsiuStatusResponse,
+        Keys.SgrPixelStatusResponse,
+    ]

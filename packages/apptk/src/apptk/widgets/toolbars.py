@@ -73,6 +73,7 @@ if TYPE_CHECKING:
     from apptk.key_binding.key_processor import KeyPressEvent
     from apptk.layout.containers import AnyContainer, Container
     from apptk.layout.controls import GetLinePrefixCallable
+    from apptk.layout.layout import Layout
     from apptk.mouse_events import MouseEvent
 
     #: Type for status bar fields: (left_fields, right_fields)
@@ -247,6 +248,21 @@ class CommandCompleter(Completer):
             )
 
 
+def _has_command_buffer(layout: Layout) -> bool:
+    """Check whether the command bar buffer is present in the layout.
+
+    Args:
+        layout: The active application layout.
+
+    Returns:
+        True if the layout contains a control for the command bar buffer.
+    """
+    return any(
+        isinstance(control, BufferControl) and control.buffer.name == COMMAND_BUFFER
+        for control in layout.find_all_controls()
+    )
+
+
 class CommandBar:
     """Vim-style command bar for executing registered commands.
 
@@ -353,6 +369,8 @@ class CommandBar:
     )
     def _activate_command_bar(event: KeyPressEvent) -> None:
         """Enter command mode."""
+        if not _has_command_buffer(event.app.layout):
+            return
         event.app.layout.focus(COMMAND_BUFFER)
         event.app.vi_state.input_mode = InputMode.INSERT
         event.app.helix_state.input_mode = InputMode.INSERT
@@ -368,6 +386,8 @@ class CommandBar:
         """Enter command mode with shell prefix."""
         app = event.app
         layout = app.layout
+        if not _has_command_buffer(layout):
+            return
         layout.focus(COMMAND_BUFFER)
         event.app.vi_state.input_mode = InputMode.INSERT
         event.app.helix_state.input_mode = InputMode.INSERT
@@ -385,6 +405,8 @@ class CommandBar:
         """Exit command mode."""
         app = event.app
         layout = app.layout
+        if not _has_command_buffer(layout):
+            return
         layout.focus(COMMAND_BUFFER)
         if isinstance(control := layout.current_control, BufferControl):
             app.vi_state.input_mode = InputMode.NAVIGATION
